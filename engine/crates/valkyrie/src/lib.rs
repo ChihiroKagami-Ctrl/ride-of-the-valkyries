@@ -18,7 +18,7 @@ pub use valkyrie_scanner as scanner;
 #[cfg(test)]
 mod tests {
     use crate::behavior::BehaviorDetector;
-    use crate::core::{Detector, Phase, Severity};
+    use crate::core::{Phase, Severity};
     use crate::rules::{Rule, RuleSet};
     use crate::scanner::ScanPipeline;
 
