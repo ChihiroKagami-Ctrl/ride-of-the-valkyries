@@ -10,3 +10,4 @@ repository.workspace = true
 
 [dependencies]
 valkyrie-core.workspace = true
+yara-x = "1"

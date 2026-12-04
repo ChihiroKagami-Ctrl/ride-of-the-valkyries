@@ -18,22 +18,33 @@ pub use valkyrie_scanner as scanner;
 #[cfg(test)]
 mod tests {
     use crate::behavior::BehaviorDetector;
-    use crate::core::{Phase, Severity};
-    use crate::rules::{Rule, RuleSet};
+    use crate::core::Phase;
+    use crate::rules::RuleSet;
     use crate::scanner::ScanPipeline;
 
     #[test]
     fn pipeline_detects_and_plans() {
+        let rule_set = RuleSet::from_source(
+            r#"
+            rule IT_001 {
+                meta:
+                    severity = "high"
+                strings:
+                    $m = "malicious-marker"
+                condition:
+                    any of them
+            }
+            "#,
+        )
+        .expect("compile rule");
+
         let mut pipeline = ScanPipeline::new();
-        pipeline.register(Box::new(RuleSet::new(vec![Rule::new(
-            "IT-001",
-            "malicious-marker",
-            Severity::High,
-        )])));
+        pipeline.register(Box::new(rule_set));
         pipeline.register(Box::new(BehaviorDetector));
 
         let findings = pipeline.scan(b"a malicious-marker payload");
         assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].rule_id, "IT_001");
         assert_eq!(findings[0].phase, Phase::Guard);
 
         let plan = crate::response::Planner::plan(&findings);

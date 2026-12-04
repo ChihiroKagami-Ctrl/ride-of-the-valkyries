@@ -1,63 +1,90 @@
-//! Rule loading and matching.
+//! YARA rule loading and matching, backed by `yara-x`.
 //!
 //! Rules live as signed artifacts under `rules/` and are matched in user space.
-//! The concrete YARA/Sigma backend is intentionally abstracted here so rule
-//! sources can be swapped without touching the scan pipeline.
+//! The [`RuleSet`] type owns compiled rules and implements the shared
+//! [`Detector`] trait so it can be registered directly with the scan pipeline.
 
 use valkyrie_core::{Detector, Finding, Phase, Severity};
+use yara_x::{Compiler, MetaValue};
 
-/// A minimal in-memory rule used until the YARA/Sigma backend is integrated.
-#[derive(Debug, Clone)]
-pub struct Rule {
-    pub id: String,
-    pub needle: Vec<u8>,
-    pub severity: Severity,
-}
-
-impl Rule {
-    pub fn new(id: impl Into<String>, needle: impl Into<Vec<u8>>, severity: Severity) -> Self {
-        Self {
-            id: id.into(),
-            needle: needle.into(),
-            severity,
+/// Map a rule's `severity` metadata to a core [`Severity`].
+///
+/// Accepts lowercase names (info/low/medium/high/critical); unknown or missing
+/// values fall back to `Medium` so a rule is never silently downgraded.
+fn severity_from_metadata(rule: &yara_x::Rule<'_, '_>) -> Severity {
+    let mut fallback = Severity::Medium;
+    for (key, value) in rule.metadata() {
+        if key == "severity" {
+            if let MetaValue::String(s) = value {
+                fallback = match s.to_ascii_lowercase().as_str() {
+                    "info" => Severity::Info,
+                    "low" => Severity::Low,
+                    "high" => Severity::High,
+                    "critical" => Severity::Critical,
+                    _ => Severity::Medium,
+                };
+            }
         }
     }
+    fallback
 }
 
-/// A rule set that behaves as a [`Detector`].
+/// A compiled set of YARA rules.
 pub struct RuleSet {
-    rules: Vec<Rule>,
+    rules: yara_x::Rules,
 }
 
 impl RuleSet {
-    pub fn new(rules: Vec<Rule>) -> Self {
-        Self { rules }
+    /// Compile one or more YARA sources into a rule set.
+    pub fn compile(sources: &[&str]) -> Result<Self, String> {
+        let mut compiler = Compiler::new();
+        for source in sources {
+            compiler
+                .add_source(*source)
+                .map_err(|e| format!("failed to compile YARA source: {e}"))?;
+        }
+        Ok(Self {
+            rules: compiler.build(),
+        })
+    }
+
+    /// Compile a single YARA source string.
+    pub fn from_source(source: &str) -> Result<Self, String> {
+        Self::compile(&[source])
+    }
+
+    /// Number of compiled rules.
+    pub fn len(&self) -> usize {
+        self.rules.iter().count()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
     }
 }
 
 impl Detector for RuleSet {
     fn name(&self) -> &'static str {
-        "rules"
+        "yara-x"
     }
 
     fn detect(&self, input: &[u8]) -> Vec<Finding> {
-        self.rules
-            .iter()
-            .filter(|rule| {
-                !rule.needle.is_empty()
-                    && input
-                        .windows(rule.needle.len())
-                        .any(|window| window == rule.needle.as_slice())
-            })
-            .map(|rule| {
-                Finding::new(
-                    rule.id.clone(),
-                    rule.severity,
-                    Phase::Guard,
-                    format!("rule {} matched", rule.id),
-                )
-            })
-            .collect()
+        let mut scanner = yara_x::Scanner::new(&self.rules);
+        match scanner.scan(input) {
+            Ok(results) => results
+                .matching_rules()
+                .map(|rule| {
+                    let id = rule.identifier().to_string();
+                    Finding::new(
+                        id.clone(),
+                        severity_from_metadata(&rule),
+                        Phase::Guard,
+                        format!("YARA rule {id} matched"),
+                    )
+                })
+                .collect(),
+            Err(_) => Vec::new(),
+        }
     }
 }
 
@@ -65,17 +92,51 @@ impl Detector for RuleSet {
 mod tests {
     use super::*;
 
+    const SIMPLE_RULE: &str = r#"
+        rule Skeleton {
+            strings:
+                $a = "VALKYRIE_TEST_MARKER"
+            condition:
+                any of them
+        }
+    "#;
+
     #[test]
-    fn matches_needle() {
-        let set = RuleSet::new(vec![Rule::new("R-1", "evil", Severity::High)]);
-        let findings = set.detect(b"contains evil bytes");
+    fn compiles_and_matches() {
+        let set = RuleSet::from_source(SIMPLE_RULE).expect("compile");
+        assert_eq!(set.len(), 1);
+        let findings = set.detect(b"prefix VALKYRIE_TEST_MARKER suffix");
         assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].rule_id, "R-1");
+        assert_eq!(findings[0].rule_id, "Skeleton");
     }
 
     #[test]
-    fn empty_needle_never_matches() {
-        let set = RuleSet::new(vec![Rule::new("R-0", "", Severity::Low)]);
-        assert!(set.detect(b"anything").is_empty());
+    fn no_match_yields_no_findings() {
+        let set = RuleSet::from_source(SIMPLE_RULE).expect("compile");
+        assert!(set.detect(b"clean data").is_empty());
+    }
+
+    #[test]
+    fn invalid_source_is_rejected() {
+        assert!(RuleSet::from_source("rule { broken").is_err());
+    }
+
+    #[test]
+    fn severity_metadata_is_honored() {
+        let set = RuleSet::from_source(
+            r#"
+            rule HighRisk {
+                meta:
+                    severity = "high"
+                strings:
+                    $a = "marker"
+                condition:
+                    any of them
+            }
+            "#,
+        )
+        .expect("compile");
+        let findings = set.detect(b"marker");
+        assert_eq!(findings[0].severity, Severity::High);
     }
 }

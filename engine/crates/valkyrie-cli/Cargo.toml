@@ -1,0 +1,14 @@
+[package]
+name = "valkyrie-cli"
+description = "Command-line front end for the Valkyrie scan engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+valkyrie-core.workspace = true
+valkyrie-rules.workspace = true
+valkyrie-scanner.workspace = true

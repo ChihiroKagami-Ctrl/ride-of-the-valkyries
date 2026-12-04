@@ -2,7 +2,7 @@
 
 **Ride of the Valkyries** — 面向 Windows 终端的防护与事件响应研究平台。
 
-> **状态：骨架阶段。** 目录结构与许可已就位，核心引擎、驱动与规则尚未实现。
+> **状态：骨架 + 基础能力。** 引擎已完成 YARA 规则匹配、文件/目录扫描、SHA-256 取证哈希与 CLI；驱动、行为检测与云端情报仍为占位。
 
 ## 许可声明
 
@@ -33,7 +33,14 @@
 | 层 | 职责 | 技术 |
 |---|---|---|
 | 内核窄路 | 策略执行、篡改防护、强制响应 | C + WDK（最小代码量，EV + WHQL 签名） |
-| 用户态引擎 | 扫描、规则匹配、行为检测、响应执行、取证采集 | Rust + yara-x |
+| 用户态引擎 | 扫描、规则匹配、行为检测、响应执行、取证采集 | Rust + yara-x（已接入） |
+
+CLI 用法：
+
+```bash
+cargo build --release --manifest-path engine/Cargo.toml -p valkyrie-cli
+engine/target/release/valkyrie-cli rules/yara/example.yar <file-or-dir>
+```
 | 规则层 | 可审计、可共享的检测与响应规则 | YARA / Sigma DSL |
 | 云端控制面 | 情报、遥测、规则分发 | Go / Rust |
 

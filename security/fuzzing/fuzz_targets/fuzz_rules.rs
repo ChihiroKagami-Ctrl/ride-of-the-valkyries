@@ -1,12 +1,20 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use valkyrie_rules::{Rule, RuleSet};
-use valkyrie_core::Severity;
+use valkyrie_rules::RuleSet;
+
+const FUZZ_RULES: &str = r#"
+    rule FuzzSkeleton {
+        strings:
+            $a = "skeleton"
+        condition:
+            any of them
+    }
+"#;
 
 fuzz_target!(|data: &[u8]| {
-    // Fuzz the rule matcher over arbitrary byte input. The needle is fixed so
-    // the parser/matcher path is exercised deterministically.
-    let rules = RuleSet::new(vec![Rule::new("FUZZ-1", b"skeleton", Severity::Low)]);
-    let _ = rules.detect(data);
+    // Fuzz the real yara-x backed matcher over arbitrary byte input.
+    if let Ok(set) = RuleSet::from_source(FUZZ_RULES) {
+        let _ = set.detect(data);
+    }
 });
