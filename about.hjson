@@ -1,0 +1,21 @@
+// cargo-about configuration for THIRD_PARTY_NOTICES.md generation.
+// Run from repository root:
+//   cargo about generate about.hjson > THIRD_PARTY_NOTICES.md
+
+{
+  "workspace": "engine/Cargo.toml",
+  "accepted": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "Unicode-DFS-2016",
+    "Zlib"
+  ],
+  "targets": [
+    { "triple": "x86_64-unknown-linux-gnu" },
+    { "triple": "x86_64-pc-windows-msvc" }
+  ]
+}

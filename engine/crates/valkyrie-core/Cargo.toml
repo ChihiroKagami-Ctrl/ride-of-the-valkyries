@@ -1,0 +1,9 @@
+[package]
+name = "valkyrie-core"
+description = "Shared data model and traits for all Valkyrie crates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "valkyrie"
+description = "Valkyrie engine facade crate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+valkyrie-core.workspace = true
+valkyrie-scanner.workspace = true
+valkyrie-rules.workspace = true
+valkyrie-behavior.workspace = true
+valkyrie-response.workspace = true
+valkyrie-forensics.workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "valkyrie-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "PolyForm-Noncommercial-1.0.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.valkyrie-core]
+path = "../../engine/crates/valkyrie-core"
+
+[dependencies.valkyrie-rules]
+path = "../../engine/crates/valkyrie-rules"
+
+[[bin]]
+name = "fuzz_rules"
+path = "fuzz_targets/fuzz_rules.rs"
+test = false
+doc = false

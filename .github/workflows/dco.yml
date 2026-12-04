@@ -1,0 +1,22 @@
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dco-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Developer Certificate of Origin
+        uses: christophebedard/dco-check@v0.1.2
+        with:
+          args: >-
+            --all
+            --exclude-author "github-actions[bot]"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

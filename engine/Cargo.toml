@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/valkyrie",
+    "crates/valkyrie-core",
+    "crates/valkyrie-scanner",
+    "crates/valkyrie-rules",
+    "crates/valkyrie-behavior",
+    "crates/valkyrie-response",
+    "crates/valkyrie-forensics",
+]
+exclude = ["../security/fuzzing"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "PolyForm-Noncommercial-1.0.0"
+authors = ["Ride of the Valkyries Authors"]
+repository = "https://github.com/ChihiroKagami-Ctrl/ride-of-the-valkyries"
+homepage = "https://github.com/ChihiroKagami-Ctrl/ride-of-the-valkyries"
+
+[workspace.dependencies]
+valkyrie = { path = "crates/valkyrie", version = "0.1.0" }
+valkyrie-core = { path = "crates/valkyrie-core", version = "0.1.0" }
+valkyrie-scanner = { path = "crates/valkyrie-scanner", version = "0.1.0" }
+valkyrie-rules = { path = "crates/valkyrie-rules", version = "0.1.0" }
+valkyrie-behavior = { path = "crates/valkyrie-behavior", version = "0.1.0" }
+valkyrie-response = { path = "crates/valkyrie-response", version = "0.1.0" }
+valkyrie-forensics = { path = "crates/valkyrie-forensics", version = "0.1.0" }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"

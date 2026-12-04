@@ -1,0 +1,19 @@
+title: Valkyrie Skeleton Example
+id: 00000000-0000-0000-0000-000000000001
+status: experimental
+description: Skeleton Sigma rule; replace with a real detection before use.
+author: Ride of the Valkyries Authors
+date: 2026/12/04
+license: PolyForm-Noncommercial-1.0.0
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\suspicious_skeleton.exe'
+  condition: selection
+falsepositives:
+  - Unknown
+level: informational
+tags:
+  - attack.execution

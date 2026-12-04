@@ -2,6 +2,9 @@
 target/
 **/target/
 Cargo.lock
+*.fuzz
+artifacts/
+corpus/
 
 # C / WDK build artifacts
 *.obj

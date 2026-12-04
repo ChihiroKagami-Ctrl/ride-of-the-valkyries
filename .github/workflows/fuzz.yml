@@ -1,0 +1,21 @@
+name: Fuzzing
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz
+      - name: Fuzz rule matcher (120s)
+        working-directory: security/fuzzing
+        run: cargo fuzz run fuzz_rules -- -max_total_time=120

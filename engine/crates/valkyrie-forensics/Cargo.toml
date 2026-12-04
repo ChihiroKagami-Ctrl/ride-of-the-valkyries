@@ -1,0 +1,12 @@
+[package]
+name = "valkyrie-forensics"
+description = "Evidence collection and chain-of-custody primitives for Valkyrie"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+valkyrie-core.workspace = true
