@@ -1,0 +1,55 @@
+# Rust
+target/
+**/target/
+Cargo.lock
+
+# C / WDK build artifacts
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.sys
+*.dll
+*.exe
+*.o
+*.a
+driver/build/
+
+# Go
+/cloud/bin/
+*.test
+*.out
+
+# Signing material - never commit private keys or certificates
+signing/ev-whql/*
+!signing/ev-whql/README.md
+signing/sigstore/*
+!signing/sigstore/README.md
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+*.crt
+*.asc
+
+# Malware samples - fixtures must be inert/desensitized
+tests/fixtures/*
+!tests/fixtures/README.md
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.suo
+Thumbs.db
+Desktop.ini
+
+# OS / logs
+.DS_Store
+*.log
+
+# Local overrides
+*.local
+.env
